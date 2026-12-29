@@ -1,0 +1,76 @@
+# Teak Ball (තේක්ක බෝල)
+
+A 3D throwing game set in a Sri Lankan village, in English and Sinhala.
+
+**This is a new game, not a traditional one.** No reliable source was found for a traditional teak ball game, so its rules were written for this project. The village setting is inspired by Sri Lankan rural life.
+
+## Play
+
+Open `index.html` in an up-to-date Chrome, Edge, Firefox or Safari. There is nothing to install. Everything except online multiplayer works without the internet.
+
+| Mode | What it is |
+|---|---|
+| 1 player | Play the computer: easy, medium or hard |
+| 2 players | Take turns on one device |
+| Multiplayer | Play online. One player creates a room, the other enters its code |
+| Practice | No score or time limit, and the full path of the ball is shown |
+
+## Rules
+
+1. Players take turns throwing a wooden teak ball from behind the white line, two throws each turn.
+2. Knock targets down to score: clay pot 1, king coconut 2, painted teak pin 3.
+3. Knock down every target in one turn for 3 extra points.
+4. The targets change each round. After five rounds, the highest score wins.
+5. If scores are level, play up to three extra rounds. After that it is a draw.
+6. Each throw has a 30 second limit.
+
+Rounds, throws and the time limit can be changed in Settings.
+
+## Controls
+
+| Action | Computer | Phone |
+|---|---|---|
+| Aim | Mouse or arrow keys | Drag |
+| Walk along the line | A and D | ◀ ▶ |
+| Throw | Hold the mouse button or Space, let go | Hold the Throw button, let go |
+| Pause | Esc or P | Pause button |
+
+The power bar goes up and then down again, so timing matters.
+
+## Files
+
+| File | Job |
+|---|---|
+| `rules.js` | Rules, scoring, turn order and target layouts. No graphics or physics |
+| `physics.js` | Ball and target physics, and the computer player |
+| `world.js` | The 3D village, children and camera |
+| `audio.js` | Sounds, all made in code |
+| `net.js` | Online connection |
+| `ui.js`, `style.css` | Menus, settings and saved scores |
+| `strings.js` | All text, in English and Sinhala |
+| `game.js` | Connects the parts |
+
+To use different rules, edit `DEFAULT_RULES` and `LAYOUTS` in `rules.js`. If the way of scoring or taking turns changes, edit the `Match` class in the same file.
+
+All models, pictures and sounds are made in code, so there are no separate asset files.
+
+## Test
+
+With [Node.js](https://nodejs.org) installed, run these from this folder:
+
+```
+node tests/rules.test.js
+node tests/physics.test.js
+```
+
+To test online play by hand, open the game in two browser windows side by side, create a room in one and join it from the other.
+
+## Online play
+
+The two browsers connect directly to each other. The free public PeerJS server introduces them, so online play depends on that service. Each player's network address is visible to the other. Some mobile networks block this kind of connection.
+
+Scores are saved only in the browser on each device.
+
+## Credits
+
+[Three.js](https://threejs.org), [cannon-es](https://github.com/pmndrs/cannon-es) and [PeerJS](https://peerjs.com), all MIT License. The licences are in `lib`.

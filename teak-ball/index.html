@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Teak Ball | තේක්ක බෝල</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div class="top">
+    <div class="plate" id="pl0"><b></b><span></span></div>
+    <div class="mid"><div id="round"></div><div id="timer"></div></div>
+    <div class="plate r" id="pl1"><b></b><span></span></div>
+  </div>
+  <div id="turnLine" role="status"></div>
+  <div class="tools"><button id="bPause"></button><button id="bRestart"></button><button id="bNext" hidden></button></div>
+  <div id="toast"></div>
+  <div id="power" hidden><i></i></div>
+  <div id="touch" hidden><div><button id="tL" aria-label="Left">◀</button><button id="tR" aria-label="Right">▶</button></div><button id="tThrow"></button></div>
+</div>
+<div id="pops"></div>
+<div id="screen"><div class="panel" id="panel"></div></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/cannon-es.min.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="rules.js"></script>
+<script src="strings.js"></script>
+<script src="physics.js"></script>
+<script src="world.js"></script>
+<script src="audio.js"></script>
+<script src="net.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
