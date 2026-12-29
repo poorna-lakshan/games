@@ -1,0 +1,9 @@
+'use strict';
+// Quiet background tones and answer sounds, all made in code.
+(() => {
+let c, out, on = localStorage.getItem('pl_sound') !== '0';
+function start() { if (c) { c.resume(); return; } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; c = new X(); out = c.createGain(); out.gain.value = on ? 1 : 0; out.connect(c.destination); const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 420; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(0.055, c.currentTime + 6); f.connect(g).connect(out); [65.4, 98, 130.8, 164.8, 196].forEach((h, i) => { const o = c.createOscillator(), a = c.createGain(), l = c.createOscillator(), m = c.createGain(); o.type = i < 2 ? 'triangle' : 'sine'; o.frequency.value = h; o.detune.value = (i % 2 ? 1 : -1) * 4; a.gain.value = 0.4; l.frequency.value = 0.03 + i * 0.017; m.gain.value = 0.32; l.connect(m).connect(a.gain); o.connect(a).connect(f); o.start(); l.start(); }); }
+const note = (h, t, d, v = 0.13) => { if (!c) return; const o = c.createOscillator(), g = c.createGain(), s = c.currentTime + t; o.frequency.value = h; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s + d); o.connect(g).connect(out); o.start(s); o.stop(s + d); };
+PL.audio = { start, get on() { return on; }, toggle() { on = !on; localStorage.setItem('pl_sound', on ? '1' : '0'); start(); if (out) out.gain.setTargetAtTime(on ? 1 : 0, c.currentTime, 0.1); }, good() { note(523, 0, 0.5); note(659, 0.09, 0.5); note(784, 0.18, 0.8); }, bad() { note(196, 0, 0.35); note(175, 0.12, 0.45); }, tick() { note(880, 0, 0.12, 0.05); } };
+document.addEventListener('visibilitychange', () => { if (c) document.hidden ? c.suspend() : c.resume(); });
+})();
