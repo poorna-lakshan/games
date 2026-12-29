@@ -16,7 +16,9 @@ Open `index.html`. Drag to look around, scroll or pinch to zoom, and tap to choo
 ## What is real
 
 - Stars, planets, the Sun and the Moon are placed for Colombo at the time shown.
-- The Moon's phase is real. The Moon is drawn larger than it looks.
+- The telescope view shows the Moon, Mercury, Venus, Mars, Jupiter and Saturn at their true size, tilt and lighting for that moment, with Jupiter's four big moons in place.
+- The Moon's phase is real. It is drawn larger than it looks until you zoom in. Its craters come from NASA height data, made about three times steeper so that they show.
+- The cloud patterns on Earth and Jupiter are pictures, not today's weather.
 - In the solar system, the directions of the planets are real for today. Sizes and distances are not to scale.
 - The dome room is made up. It is not a model of a real building.
 
@@ -25,12 +27,14 @@ Open `index.html`. Drag to look around, scroll or pinch to zoom, and tap to choo
 | File | Purpose |
 |---|---|
 | `astro.js` | Sky positions, and the game's rules and points |
-| `sky.js` | The dome room and the sky |
+| `room.js` | The dome room, the skyline and the children in the seats |
+| `sky.js` | The sky and the telescope view |
 | `solar.js` | The solar system and planet facts |
 | `game.js` | Screens, controls, the show and the game |
 | `strings.js` | All text, in both languages |
 | `audio.js` | Sounds, made in code |
-| `data.js`, `textures.js` | Star data and images, packed so the game works without a server |
+| `data.js`, `textures.js`, `people-data.js` | Star data, images and seated children, packed so the game works without a server |
+| `textures-hd.js` | Sharper planet images, loaded on computers only when needed |
 
 Test: `node tests/astro.test.js`
 
@@ -40,7 +44,9 @@ Test: `node tests/astro.test.js`
 - Sky positions: [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT)
 - 3D: [Three.js](https://threejs.org) (MIT)
 - Planet images: [Solar System Scope](https://www.solarsystemscope.com/textures/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), made smaller
-- Milky Way: [NASA/Goddard Space Flight Center Scientific Visualization Studio](https://svs.gsfc.nasa.gov/4851/), made smaller
+- [Milky Way](https://svs.gsfc.nasa.gov/4851/) and [Moon](https://svs.gsfc.nasa.gov/4720/): NASA/Goddard Space Flight Center Scientific Visualization Studio, made smaller
+- Children: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT), with changed colours and pose. They are not real people
+- Seat fabric and carpet: [Poly Haven](https://polyhaven.com) (CC0)
 - Planet facts: [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/)
 
 The library licences are in `lib`.

@@ -22,7 +22,7 @@ function facts(t) {
   return o;
 }
 const kindOf = t => T.kind[t.id] || T.kind[t.kind];
-function info(t) { sel = t; const b = $('info'); b.hidden = !t; if (sky) sky.highlight(t && t.kind === 'con' ? t.id : null); if (!t) return; say(''); b.replaceChildren(btn('×', () => info(null), { class: 'x', 'aria-label': T.close }), el('h2', { text: cap(nameOf(t)) }), el('p', { class: 'k', text: kindOf(t) + (nameOf(t).toLowerCase() === latin(t).toLowerCase() || lang === 'en' ? '' : ' · ' + latin(t)) }), ...facts(t).map(x => el('p', { text: x }))); }
+function info(t) { sel = t; const b = $('info'); b.hidden = !t; if (sky) sky.highlight(t && t.kind === 'con' ? t.id : null); if (!t) return; say(''); b.replaceChildren(...[btn('×', () => info(null), { class: 'x', 'aria-label': T.close }), el('h2', { text: cap(nameOf(t)) }), el('p', { class: 'k', text: kindOf(t) + (nameOf(t).toLowerCase() === latin(t).toLowerCase() || lang === 'en' ? '' : ' · ' + latin(t)) }), ...facts(t).map(x => el('p', { text: x })), t.kind === 'body' && t.id !== 'Sun' && sky.dark > 0.1 && a.place(sky.M, t.v).alt > 0 && btn(T.scope, () => { hd(); sky.telescope(t.id); info(null); say(T.scopeTip, '', 6); }, { class: 'main wide' })].filter(Boolean)); }
 // What the player tapped: a planet or bright star close by, or else the constellation there.
 function thingAt(v) { const k = sky.cam.fov / 62; let best = null, d = 3.2 * k; for (const b of sky.bodies) { const q = a.angle(b.v, v); if (q < d && (b.name === 'Sun' || b.name === 'Moon' || sky.dark > 0.1)) { d = q; best = { kind: 'body', id: b.name, v: b.v }; } } if (best || sky.dark < 0.1) return best; d = 1.8 * k; for (const s of PL.NAMED) { const w = a.dir(s[1], s[2]), q = a.angle(w, v); if (q < d) { d = q; best = { kind: 'star', id: s[0], v: w }; } } if (best) return best; const id = a.conAt(v); return { kind: 'con', id: id === 'Ser' ? 'Ser1' : id, v: a.centre(id) }; }
 
@@ -30,12 +30,13 @@ function thingAt(v) { const k = sky.cam.fov / 62; let best = null, d = 3.2 * k; 
 const pool = []; let used = 0, spots = [];
 function label(x, y, text, cls) {
   const w = text.length * 4.2 + 6, clash = q => spots.some(s => Math.abs(s[0] - x) < s[2] + w && Math.abs(s[1] - q) < 17); if ((cls === 'con' || cls === 'star') && clash(y)) { if (clash(y += 18)) return; } spots.push([x, y, w]); let e = pool[used]; if (!e) { e = el('span'); $('labels').append(e); pool.push(e); } used++; if (e.textContent !== text) e.textContent = text; if (e.className !== cls) e.className = cls; e.style.display = ''; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
-const lift = n => n === 'Moon' ? 16 + 1.4 / sky.cam.fov * innerHeight : 22; // keeps the name clear of the Moon
+const lift = n => n === 'Moon' ? 16 + sky.moonDeg / sky.cam.fov * innerHeight : n === 'Sun' ? 46 : 22; // keeps the name clear of the Moon
 let marks = [];
 function makeMarks() { marks = [...PL.CONS.filter(c => c.id !== 'Ser2').map(c => ({ kind: 'con', id: c.id, v: a.dir(...c.at), rank: c.rank })), ...PL.NAMED.slice(0, 40).map((s, i) => ({ kind: 'star', id: s[0], v: a.dir(s[1], s[2]), i }))]; }
 function labels() {
   used = 0; spots = [];
-  if (view === 'solar') { for (const n of PL.ORDER) { if (n === solar.focus || (n === 'Moon' && solar.dist > 14)) continue; const p = solar.project(n); if (p.on) label(p.x, p.y - Math.min(p.r, 200) - 15, cap(nameOf({ kind: 'body', id: n })), 'body'); } }
+  if (view === 'solar') { for (const n of PL.ORDER) { if (n === solar.focus || (n === 'Moon' && solar.dist > 14)) continue; const p = solar.project(n); const F = solar.focus && solar.project(solar.focus); if (F && p.z > F.z && Math.hypot(p.x - F.x, p.y - F.y) < F.r + 12) continue; if (p.on) label(p.x, p.y - Math.min(p.r, 200) - 15, cap(nameOf({ kind: 'body', id: n })), 'body'); } }
+  else if (sky.scoped && sky.cam.fov < 8) { if (sky.scoped === 'Jupiter' && sky.cam.fov < 3) for (const m of sky.jm) { const p = sky.project(m.v); if (p.on) label(p.x, p.y + 18, T.body[m.name] || m.name, 'star'); } }
   else if (view !== 'menu' && view !== 'load' && sky.home < 0.3) {
     T.card.forEach((c, i) => { const t = i * Math.PI / 2, w = [Math.sin(t), 0.035, -Math.cos(t)], M = sky.M, v = [0, 1, 2].map(k => M[0][k] * w[0] + M[1][k] * w[1] + M[2][k] * w[2]), p = sky.project(v); if (p.on) label(p.x, p.y, c, 'card'); });
     const z = sky.cam.fov, play = view === 'find', key = sel || (tour && tour.now);
@@ -46,7 +47,7 @@ function labels() {
 }
 
 // ----- Screens -----
-function clear() { info(null); say(''); run = false; tour = null; game = null; $('top').hidden = $('bar').hidden = true; $('bar').className = ''; $('panel').hidden = true; $('panel').className = ''; }
+function clear() { info(null); if (sky.scoped) { sky.scoped = null; sky.fov = 62; } sky.fovTo = null; say(''); run = false; tour = null; game = null; $('top').hidden = $('bar').hidden = true; $('bar').className = ''; $('panel').hidden = true; $('panel').className = ''; }
 const homeBtn = () => btn('← ' + T.back, menu);
 function menu() {
   clear(); view = 'menu'; Object.assign(sky.show, { lines: true, names: true, milky: true }); sky.setTime(a.tonight()); sky.fov = 62; document.documentElement.lang = lang; document.title = T.title; const p = $('panel'); p.hidden = false; p.className = 'home';
@@ -75,7 +76,7 @@ function step() { const o = tour; if (++o.i >= o.S.length) { freeSky(); return; 
 
 // ----- Solar system -----
 function solarView() {
-  clear(); view = 'solar'; solar.setTime(new Date()); solar.go(null); solar.dist = 110; $('top').hidden = $('bar').hidden = false; $('top').replaceChildren(homeBtn(), soundBtn()); $('bar').className = 'many'; $('bar').replaceChildren(btn(T.all, () => planet(null)), ...PL.ORDER.map(n => btn(cap(nameOf({ kind: 'body', id: n })), () => planet(n), { 'data-n': n, 'aria-pressed': false }))); say(T.solarTip + ' ' + T.scale, '', 9);
+  clear(); hd(); view = 'solar'; solar.setTime(new Date()); solar.go(null); solar.dist = 110; $('top').hidden = $('bar').hidden = false; $('top').replaceChildren(homeBtn(), soundBtn()); $('bar').className = 'many'; $('bar').replaceChildren(btn(T.all, () => planet(null)), ...PL.ORDER.map(n => btn(cap(nameOf({ kind: 'body', id: n })), () => planet(n), { 'data-n': n, 'aria-pressed': false }))); say(T.solarTip + ' ' + T.scale, '', 9);
 }
 function planet(n) {
   solar.go(n); say(''); for (const b of $('bar').querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', b.dataset.n === n); const box = $('info'); box.hidden = !n; if (!n) return; const f = PL.FACTS[n], D = [[T.diam, T.km(num(f.d))]];
@@ -114,7 +115,7 @@ const clampN = (x, l, h) => Math.min(h, Math.max(l, x)), keys = new Set();
 addEventListener('keydown', e => { if (e.key === 'Escape' && view !== 'load') { if (view !== 'menu' || $('panel').className !== 'home') menu(); return; } if (/^Arrow|^[+=-]$/.test(e.key) && live()) { keys.add(e.key); if (document.activeElement === document.body) e.preventDefault(); } if (e.key === 'Enter' && view === 'find' && document.activeElement === document.body) tap(innerWidth / 2, innerHeight / 2); }); addEventListener('keyup', e => keys.delete(e.key)); addEventListener('blur', () => { keys.clear(); touch.clear(); });
 function tap(x, y) { if (view === 'solar') { const n = solar.pick(x, y); if (n) planet(n); return; } const v = sky.pick(x, y); if (!v) { if (view === 'sky') info(null); return; } if (view === 'find') guess(v); else if (view === 'sky') info(thingAt(v)); }
 
-function resize() { r.setSize(innerWidth, innerHeight, false); for (const s of [sky, solar]) { s.cam.aspect = innerWidth / innerHeight; s.cam.updateProjectionMatrix(); } }
+function resize() { sky.photo = false; r.setSize(innerWidth, innerHeight, false); for (const s of [sky, solar]) { s.cam.aspect = innerWidth / innerHeight; s.cam.updateProjectionMatrix(); } }
 let slow = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; if (raw > 0.03 && raw < 0.3) { if (++slow === 150 && r.getPixelRatio() > 1) { r.setPixelRatio(1); resize(); } } else slow = Math.max(0, slow - 0.5); // sharpness goes down on slow devices
@@ -125,9 +126,12 @@ function frame(now) {
   if (game) { if (game.state === 'ask') { const b = Math.ceil(game.left); if (sky.home < 0.05) game.left -= dt; if (b <= 6 && Math.ceil(game.left) < b && b > 1) PL.audio.tick(); $('tm').style.setProperty('--t', Math.max(0, game.left / a.RULES.seconds * 100) + '%'); if (game.left <= 0) reveal(false, `${T.late} ${T.out(nameOf(game.q[game.i]))}`); } else if ((game.wait -= dt) <= 0) ask(); }
   if (view === 'solar') solar.update(dt); else sky.update(dt, view === 'menu'); labels();
 }
+// Sharper pictures, fetched the first time they are useful, and only on computers.
+let hdDone = null;
+function hd() { if (hdDone || matchMedia('(pointer: coarse)').matches || r.capabilities.maxTextureSize < 8192) return; hdDone = new Promise((ok, no) => { const s = el('script', { src: 'textures-hd.js?v=4' }); s.onload = ok; s.onerror = no; document.head.append(s); }).then(async () => { PL.TEX = PL.HD; for (const k in PL.HD) { const t = await PL.texture(k); solar.sharpen(k, t); for (const o of Object.values(sky.discs)) if (o.userData.key === k) { o.material.uniforms.map.value = t; } await new Promise(q => setTimeout(q, 120)); } delete PL.HD; delete PL.TEX; }).catch(e => console.warn('Using the smaller pictures:', e.message || e)); PL.hd = hdDone; }
 async function boot() {
   $('load').textContent = T.loading; try { r = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { console.error(e); $('load').textContent = T.err; return; }
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); sky = new PL.Sky(); solar = new PL.Solar(); await sky.build(r); await solar.build(r); delete PL.TEX; makeMarks(); resize(); addEventListener('resize', resize); menu(); last = performance.now(); requestAnimationFrame(frame);
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; sky = new PL.Sky(); solar = new PL.Solar(); await sky.build(r); await solar.build(r); delete PL.TEX; makeMarks(); resize(); addEventListener('resize', resize); menu(); last = performance.now(); requestAnimationFrame(frame); PL.people = PL.seatPeople(sky.room, 'people-data.js?v=4').catch(e => console.warn('Empty seats:', e.message || e));
 }
 PL.debug = { get sky() { return sky; }, get solar() { return solar; }, get view() { return view; }, get game() { return game; }, get tour() { return tour; }, get sel() { return sel; }, r: () => r }; PL.ready = boot();
 })();
