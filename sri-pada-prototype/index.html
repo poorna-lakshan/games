@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Night Climb: a Sri Pada prototype</title>
+<style>
+  :root { --ink:#f3ead8; --dim:#b9b3a6; --flame:#f2a541; --panel:rgba(10,15,22,.72); }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; overflow:hidden; background:#070b12; color:var(--ink);
+    font-family:"Nirmala UI","Noto Sans Sinhala","Segoe UI",system-ui,sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
+  canvas { position:fixed; inset:0; display:block; }
+  [hidden] { display:none !important; }
+  #hud { position:fixed; inset:0; pointer-events:none; text-shadow:0 1px 3px #000; }
+  #meters { position:absolute; left:max(18px,env(safe-area-inset-left)); top:16px; width:min(210px,42vw); display:grid; gap:9px; }
+  .meter span { display:block; font-size:14px; margin-bottom:3px; }
+  .bar { height:7px; background:rgba(0,0,0,.55); border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:100%; }
+  #bStamina { background:#8fbf6a; } #bWarmth { background:#d9694a; } #bTorch { background:var(--flame); }
+  .meter.low span { color:#ff9c82; }
+  #info { position:absolute; right:max(18px,env(safe-area-inset-right)); top:14px; text-align:right; }
+  #clock { font-size:28px; font-variant-numeric:tabular-nums; line-height:1.15; }
+  #alt,#left { font-size:14px; color:var(--dim); font-variant-numeric:tabular-nums; }
+  #msg { position:absolute; left:50%; bottom:7%; transform:translateX(-50%); width:min(560px,86vw); text-align:center;
+    font-size:18px; line-height:1.5; opacity:0; transition:opacity .35s; }
+  #msg.on { opacity:1; }
+  #prompt { position:absolute; left:50%; bottom:19%; transform:translateX(-50%); background:var(--panel); padding:8px 16px; border-radius:6px; font-size:16px; white-space:nowrap; }
+  #hurt { position:fixed; inset:0; pointer-events:none; opacity:0; background:radial-gradient(transparent 45%,rgba(150,20,10,.75)); }
+  .screen { position:fixed; inset:0; display:flex; align-items:center; background:linear-gradient(90deg,rgba(5,8,14,.93),rgba(5,8,14,.6) 60%,rgba(5,8,14,.2)); overflow:auto; touch-action:auto; }
+  .screen > div { width:min(560px,100%); padding:28px clamp(22px,6vw,72px); padding-right:22px; margin:auto 0; box-sizing:content-box; max-width:calc(100% - 44px); }
+  h1 { font-size:clamp(32px,6vw,52px); line-height:1.15; font-weight:600; margin-bottom:14px; }
+  p { line-height:1.6; margin-bottom:14px; font-size:17px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 18px; font-size:15px; margin:4px 0 22px; }
+  dt { color:var(--flame); } dd { color:var(--ink); }
+  button { font:inherit; color:var(--ink); background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.28); border-radius:6px; padding:11px 20px; cursor:pointer; }
+  button:hover { background:rgba(255,255,255,.18); }
+  button:focus-visible { outline:3px solid var(--flame); outline-offset:2px; }
+  button.go { background:var(--flame); color:#1d1204; border-color:var(--flame); font-weight:600; }
+  button.go:hover { background:#ffba5e; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; }
+  #touch { position:fixed; inset:0; pointer-events:none; }
+  #stick { position:absolute; left:26px; bottom:26px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.25); pointer-events:auto; }
+  #knob { position:absolute; left:35px; top:35px; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.35); }
+  #tbtns { position:absolute; right:22px; bottom:26px; display:grid; gap:10px; pointer-events:auto; }
+  #tbtns button { min-width:92px; min-height:48px; background:var(--panel); }
+</style>
+</head>
+<body>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="meters">
+    <div class="meter" id="mStamina"><span data-t="stamina"></span><div class="bar"><i id="bStamina"></i></div></div>
+    <div class="meter" id="mWarmth"><span data-t="warmth"></span><div class="bar"><i id="bWarmth"></i></div></div>
+    <div class="meter" id="mTorch"><span data-t="torch"></span><div class="bar"><i id="bTorch"></i></div></div>
+  </div>
+  <div id="info"><div id="clock"></div><div id="alt"></div><div id="left"></div></div>
+  <div id="msg" role="status"></div>
+  <div id="prompt" hidden></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="tbtns">
+    <button id="tUse" data-t="tUse"></button>
+    <button id="tTorch" data-t="tTorch"></button>
+    <button id="tRun" data-t="tRun"></button>
+  </div>
+</div>
+<div class="screen" id="menu"><div>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+  <dl id="keys"></dl>
+  <div class="row"><button class="go" id="start" data-t="start"></button><button id="lang"></button></div>
+</div></div>
+<div class="screen" id="pause" hidden><div>
+  <h1 data-t="paused"></h1>
+  <div class="row"><button class="go" id="resume" data-t="resume"></button><button class="again" data-t="again"></button></div>
+</div></div>
+<div class="screen" id="end" hidden><div>
+  <h1 id="endTitle"></h1><p id="endText"></p><p id="endStats"></p>
+  <div class="row"><button class="go again" data-t="again"></button></div>
+</div></div>
+<script src="lib/three.min.js"></script>
+<script src="strings.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
