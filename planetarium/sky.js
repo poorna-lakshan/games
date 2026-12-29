@@ -80,7 +80,8 @@ class Sky {
   drag(dx, dy) { this.to = null; const k = this.cam.fov / innerHeight * Math.PI / 180; this.yaw -= dx * k / Math.max(0.35, Math.cos(this.pitch)); this.pitch = clamp(this.pitch + dy * k, -0.45, 1.55); }
   zoom(f) { this.fov = clamp(this.fov * f, 18, 80); }
   // The star-coordinate direction under a screen point, or null below the horizon.
-  pick(x, y) { const v = new V3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); if (v.y < 0) return null; const M = this.M, w = [v.x, v.y, v.z]; return [0, 1, 2].map(i => M[0][i] * w[0] + M[1][i] * w[1] + M[2][i] * w[2]); }
+  pick(x, y) { const v = new V3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(), c = this.cam.position, b = c.dot(v), S = R - 0.5; v.multiplyScalar(-b + Math.sqrt(Math.max(0, b * b - c.lengthSq() + S * S))).add(c).normalize(); if (v.y < 0) return null; // where the line of sight meets the dome
+    const M = this.M, w = [v.x, v.y, v.z]; return [0, 1, 2].map(i => M[0][i] * w[0] + M[1][i] * w[1] + M[2][i] * w[2]); }
   project(v) { const w = a.apply(this.M, v), p = new V3(...w).multiplyScalar(R - 0.5); p.project(this.cam); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, on: p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05, up: w[1] }; }
   update(dt, menu) {
     this.t += dt; this.home += ((menu ? 1 : 0) - this.home) * (1 - Math.exp(-dt * (menu ? 2 : 1.9))); if (!menu && this.home < 0.002) this.home = 0; const h = this.home, c = this.cam;

@@ -122,7 +122,7 @@ function frame(now) {
   if (live()) { const k = dt * 520; for (const q of keys) q === 'ArrowLeft' ? scene().drag(k, 0) : q === 'ArrowRight' ? scene().drag(-k, 0) : q === 'ArrowUp' ? scene().drag(0, k) : q === 'ArrowDown' ? scene().drag(0, -k) : scene().zoom(q === '-' ? 1 + dt : 1 - dt); }
   if (run && view === 'sky') moveTime(new Date(sky.date.getTime() + dt * 12e5)); // 20 sky minutes a second
   if (tour && !tour.hold && (tour.left -= dt) <= 0 && !tour.S[tour.i].end) step();
-  if (game) { if (game.state === 'ask') { const b = Math.ceil(game.left); game.left -= dt; if (b <= 6 && Math.ceil(game.left) < b && b > 1) PL.audio.tick(); $('tm').style.setProperty('--t', Math.max(0, game.left / a.RULES.seconds * 100) + '%'); if (game.left <= 0) reveal(false, `${T.late} ${T.out(nameOf(game.q[game.i]))}`); } else if ((game.wait -= dt) <= 0) ask(); }
+  if (game) { if (game.state === 'ask') { const b = Math.ceil(game.left); if (sky.home < 0.05) game.left -= dt; if (b <= 6 && Math.ceil(game.left) < b && b > 1) PL.audio.tick(); $('tm').style.setProperty('--t', Math.max(0, game.left / a.RULES.seconds * 100) + '%'); if (game.left <= 0) reveal(false, `${T.late} ${T.out(nameOf(game.q[game.i]))}`); } else if ((game.wait -= dt) <= 0) ask(); }
   if (view === 'solar') solar.update(dt); else sky.update(dt, view === 'menu'); labels();
 }
 async function boot() {
