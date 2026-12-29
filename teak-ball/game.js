@@ -70,7 +70,7 @@ function readAim(a) { if (!a) return null; const o = { x: num(a.x, -rules.lineHa
 function readRules(r) { const n = (v, list, d) => (list.includes(v) ? v : d), D = TB.DEFAULT_RULES; return { ...D, rounds: n(r && r.rounds, [1, 3, 5, 10], D.rounds), throwsPerTurn: n(r && r.throwsPerTurn, [1, 2, 3], D.throwsPerTurn), turnSeconds: n(r && r.turnSeconds, [0, 15, 30, 60], D.turnSeconds) }; }
 function connect(host, name, r, code) {
   toMenu(); me = host ? 0 : 1; inbox = [];
-  net = new TB.Net({ code: TB.ui.room, connect: () => net.send({ t: 'hello', name, rules: host ? r : undefined }), message,
+  net = new TB.Net({ code: TB.ui.room, connect: () => net.send({ t: 'hello', name, rules: host ? r : undefined }), message, weak: w => { if (w) toast(T().weak, 99, true); else { toastT = 0.01; } },
     error: k => { net = null; const m = T().err[k]; TB.ui.main(); TB.ui.online(m); } });
   net.me = name; net.rules = r; if (host) net.host(); else net.join(code);
 }
@@ -141,5 +141,5 @@ function frame(now) {
 }
 TB.ui.handlers({ start: begin, practice: () => begin({ mode: 'practice', rules: { ...TB.DEFAULT_RULES, turnSeconds: 0 }, names: [] }), toMenu, resume, host: (n, r) => connect(true, n, r), join: (c, n) => connect(false, n, null, c), again: () => { if (mode === 'online') { agree[0] = true; net.send({ t: 'again' }); rematch(); } else begin(cfg); }, settings: () => world.quality(S.low) });
 addEventListener('resize', () => world.resize()); world.quality(S.low); world.snap = true; TB.ui.main(); requestAnimationFrame(frame);
-TB.debug = { aim, release, update, get state() { return state; }, get match() { return match; }, get ph() { return ph; }, get inbox() { return inbox; }, world };
+TB.debug = { aim, release, update, get state() { return state; }, get match() { return match; }, get ph() { return ph; }, get net() { return net; }, world };
 })();

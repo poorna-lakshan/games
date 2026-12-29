@@ -67,10 +67,12 @@ To test online play by hand, open the game in two browser windows side by side, 
 
 ## Online play
 
-The two browsers connect directly to each other. The free public PeerJS server introduces them, so online play depends on that service. Each player's network address is visible to the other. Some mobile networks block this kind of connection.
+Both devices connect to three free public relay servers (EMQX, HiveMQ and shiftr.io), so online play works on networks that block direct connections. It needs at least one server that both devices can reach. The servers are listed at the top of `net.js`.
+
+Names and moves are encrypted with a key made from the room code. Messages are sent again if a device drops out for a short time. If a player is gone for a minute, the game ends.
 
 Scores are saved only in the browser on each device.
 
 ## Credits
 
-[Three.js](https://threejs.org), [cannon-es](https://github.com/pmndrs/cannon-es) and [PeerJS](https://peerjs.com), all MIT License. The licences are in `lib`.
+[Three.js](https://threejs.org), [cannon-es](https://github.com/pmndrs/cannon-es) and [MQTT.js](https://github.com/mqttjs/MQTT.js), all MIT License. The licences are in `lib`.
