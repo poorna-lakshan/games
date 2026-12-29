@@ -14,7 +14,7 @@ class Net {
   async open(code) {
     try {
       if (typeof mqtt === 'undefined' || !crypto.subtle || !navigator.onLine) throw new Error('offline');
-      this.topic = 'teakball/' + Array.from(new Uint8Array(await sha('teak-ball topic ' + code)).slice(0, 12), b => b.toString(16).padStart(2, '0')).join('');
+      this.topic = 'teakball/' + Array.from(new Uint8Array(await sha('teak-ball v3 topic ' + code)).slice(0, 12), b => b.toString(16).padStart(2, '0')).join('');
       this.key = await crypto.subtle.importKey('raw', await sha('teak-ball key ' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
     } catch { this.fail('offline'); return; }
     if (this.closed) return; let ready = false;

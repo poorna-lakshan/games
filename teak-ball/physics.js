@@ -8,7 +8,7 @@ const DAMP = 0.08;
 
 class Physics {
   constructor(rules, on = {}) {
-    this.rules = rules; this.on = on; this.targets = []; this.props = []; this.toBreak = []; this.ball = null; this.time = 0;
+    this.rules = rules; this.on = on; this.targets = []; this.props = []; this.toBreak = []; this.ball = null; this.time = 0; this.wind = 0;
     const w = this.world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
     w.allowSleep = true; w.solver.iterations = 14; w.defaultContactMaterial.friction = 0.45; w.defaultContactMaterial.restitution = 0.08;
     this.mBall = new CANNON.Material('ball'); this.mGround = new CANNON.Material('ground'); const other = this.mOther = new CANNON.Material('other');
@@ -22,7 +22,7 @@ class Physics {
     this.props = layout.props.map(q => {
       const s = PROPS[q.kind], b = new CANNON.Body({ mass: 0, material: this.mOther });
       if (q.kind === 'stump') { b.addShape(new CANNON.Cylinder(s.r, s.r, s.h, 12)); b.position.set(q.x, s.h / 2, q.z); }
-      else { b.addShape(new CANNON.Box(new CANNON.Vec3(s.w / 2, s.h / 2, s.d / 2))); b.position.set(q.x, q.kind === 'bench' ? s.y : s.h / 2, q.z); }
+      else { b.addShape(new CANNON.Box(new CANNON.Vec3((q.w || s.w) / 2, s.h / 2, s.d / 2))); b.position.set(q.x, q.kind === 'bench' ? q.y || s.y : s.h / 2, q.z); }
       this.world.addBody(b); return b;
     });
     this.targets = layout.targets.map((q, id) => {
@@ -31,7 +31,7 @@ class Physics {
       body.addEventListener('collide', e => {
         const v = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (v < 0.5) return;
         if (t.type === 'pot' && v > this.rules.potBreakSpeed && !t.broken) this.toBreak.push(t);
-        else if (this.on.hit) this.on.hit(t.type, v);
+        else if (this.on.hit) this.on.hit(t.type, v, t.body.position);
       });
       this.world.addBody(body); body.sleep(); return t;
     });
@@ -43,19 +43,20 @@ class Physics {
   }
   preview(a, steps = 60) {
     const { p, v } = this.start(a), out = [], dt = 1 / 30, k = Math.pow(1 - DAMP, dt);
-    for (let i = 0; i < steps && p.y > 0.05; i++) { v.y -= 9.82 * dt; v.x *= k; v.y *= k; v.z *= k; p.x += v.x * dt; p.y += v.y * dt; p.z += v.z * dt; out.push({ ...p }); }
+    for (let i = 0; i < steps && p.y > 0.05; i++) { v.y -= 9.82 * dt; v.x += this.wind * dt; v.x *= k; v.y *= k; v.z *= k; p.x += v.x * dt; p.y += v.y * dt; p.z += v.z * dt; out.push({ ...p }); }
     return out;
   }
   throwBall(a) {
     this.removeBall(); const { p, v } = this.start(a), r = this.rules.ball;
     const b = this.ball = new CANNON.Body({ mass: r.mass, material: this.mBall, shape: new CANNON.Sphere(r.radius), linearDamping: DAMP, angularDamping: 0.3, allowSleep: false });
     b.position.set(p.x, p.y, p.z); b.velocity.set(v.x, v.y, v.z); b.angularVelocity.set(v.z / r.radius * 0.3, 0, -v.x / r.radius * 0.3);
-    b.addEventListener('collide', e => { const s = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (s > 0.8 && e.body.material === this.mGround && this.on.hit) this.on.hit('ground', s); else if (s > 0.8 && e.body.type === CANNON.Body.STATIC && this.on.hit) this.on.hit('wood', s); });
+    b.addEventListener('collide', e => { const s = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (s > 0.8 && e.body.material === this.mGround && this.on.hit) this.on.hit('ground', s, b.position); else if (s > 0.8 && e.body.type === CANNON.Body.STATIC && this.on.hit) this.on.hit('wood', s, b.position); });
     this.world.addBody(b); this.time = 0;
   }
   removeBall() { if (this.ball) { this.world.removeBody(this.ball); this.ball = null; } }
   step(dt) {
-    this.time += dt; this.world.step(1 / 120, dt, 10);
+    this.time += dt; if (this.wind && this.ball && this.ball.position.y > 0.2 && this.time < 3) this.ball.velocity.x += this.wind * dt;
+    this.world.step(1 / 120, dt, 10);
     for (const t of this.toBreak) if (!t.broken && !t.gone) { t.broken = true; this.world.removeBody(t.body); if (this.on.smash) this.on.smash(t); }
     this.toBreak = [];
     const k = this.rules.knocked;

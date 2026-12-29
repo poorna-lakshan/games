@@ -13,18 +13,23 @@ Open `index.html` in an up-to-date Chrome, Edge, Firefox or Safari. There is not
 | 1 player | Play the computer: easy, medium or hard |
 | 2 players | Take turns on one device |
 | Multiplayer | Play online. One player creates a room, the other enters its code |
+| Challenge | 12 stages. Win up to three stars on each. Some stages have wind |
 | Practice | No score or time limit, and the full path of the ball is shown |
 
 ## Rules
 
 1. Players take turns throwing a wooden teak ball from behind the white line, two throws each turn.
 2. Knock targets down to score: clay pot 1, king coconut 2, painted teak pin 3.
-3. Knock down every target in one turn for 3 extra points.
-4. The targets change each round. After five rounds, the highest score wins.
-5. If scores are level, play up to three extra rounds. After that it is a draw.
-6. Each throw has a 30 second limit.
+3. One target each round is golden and is worth double.
+4. Knock down several targets with one throw for extra points: 1 for two, 2 for three, 4 for four or more.
+5. Knock down every target in one turn for 3 extra points.
+6. The targets change each round, in a different order each match. After five rounds, the highest score wins.
+7. If scores are level, play up to three extra rounds. After that it is a draw.
+8. Each throw has a 30 second limit.
 
 Rounds, throws and the time limit can be changed in Settings.
+
+In Challenge mode, half the targets earns one star, three quarters earns two, and all of them earns three. The flag shows which way the wind blows.
 
 ## Controls
 
@@ -50,7 +55,7 @@ The power bar goes up and then down again, so timing matters.
 | `strings.js` | All text, in English and Sinhala |
 | `game.js` | Connects the parts |
 
-To use different rules, edit `DEFAULT_RULES` and `LAYOUTS` in `rules.js`. If the way of scoring or taking turns changes, edit the `Match` class in the same file.
+To use different rules, edit `DEFAULT_RULES`, `LAYOUTS` and `STAGES` in `rules.js`. If the way of scoring or taking turns changes, edit the `Match` class in the same file.
 
 All models, pictures and sounds are made in code, so there are no separate asset files.
 

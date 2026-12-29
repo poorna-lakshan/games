@@ -14,10 +14,20 @@ const hide = () => { current = ''; $('screen').classList.add('off'); if (documen
 const field = (label, input) => el('label', {}, el('span', { textContent: label }), input), text = (k, ph, up) => el('input', { type: 'text', value: up ? '' : S[k], placeholder: ph, maxLength: up ? 6 : 14, oninput: e => { if (!up) { S[k] = e.target.value; save(); } } });
 const select = (k, opts, num) => { const s = el('select', { onchange: e => { S[k] = num ? +e.target.value : e.target.value; save(); H.settings(); } }, ...opts.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = S[k]; return s; };
 const seg = (opts, val, pick) => el('div', { className: 'seg' }, ...opts.map(([v, t]) => el('button', { textContent: t, 'aria-pressed': String(v === val), onclick: () => { TB.sound.init(); TB.sound.click(); pick(v); } })));
-const back = () => btn(T().back, main), rules = () => ({ ...TB.DEFAULT_RULES, rounds: S.rounds, throwsPerTurn: S.throwsPerTurn, turnSeconds: S.turnSeconds });
+const back = () => btn(T().back, main), rules = () => ({ ...TB.DEFAULT_RULES, rounds: S.rounds, throwsPerTurn: S.throwsPerTurn, turnSeconds: S.turnSeconds, seed: 1 + Math.floor(Math.random() * 4e9) });
+const got = () => { const g = store.get('stars', []); return TB.STAGES.map((_, i) => (Array.isArray(g) && [1, 2, 3].includes(g[i]) ? g[i] : 0)); }, starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function stages() {
+  H.toMenu(); const t = T(), g = got();
+  show('stages', true, el('h2', { textContent: t.quest }), el('p', { textContent: t.questHelp(g.reduce((a, b) => a + b, 0), TB.STAGES.length * 3) }), el('div', { className: 'stages' }, ...TB.STAGES.map((s, i) => { const open = i === 0 || g[i - 1] > 0 || g[i] > 0, b = btn(String(i + 1), () => H.stage(i)); b.append(el('small', { textContent: open ? starText(g[i]) : t.locked })); b.disabled = !open; return b; })), el('div', { className: 'row' }, back()));
+}
+function saveStars(ix, n) { const g = got(); g[ix] = Math.max(g[ix], n); store.set('stars', g); }
+function stageEnd(ix, n, down, total) {
+  const t = T(), more = ix + 1 < TB.STAGES.length, next = btn(t.nextStage, () => H.stage(ix + 1), 'go'), retry = btn(t.retry, () => H.stage(ix), n && more ? '' : 'go');
+  show('stageEnd', false, el('h2', { textContent: t.stage(ix + 1) }), el('div', { className: 'stars', textContent: starText(n) }), el('p', { textContent: (n ? '' : t.noStar + ' ') + t.downOf(down, total) }), el('div', { className: 'row' }, ...(n && more ? [next, retry] : [retry]), btn(t.stagesBtn, stages)));
+}
 function main() {
   H.toMenu(); const t = T(); document.documentElement.lang = S.lang;
-  show('main', false, el('h1', { textContent: t.title }), el('p', { textContent: t.tag }), el('div', { className: 'menu' }, btn(t.start, setup, 'go full'), btn(t.multi, online), btn(t.practice, () => H.practice()), btn(t.rules, showRules), btn(t.scores, scores), btn(t.settings, settings), btn(t.about, about), btn(t.langBtn, () => { S.lang = S.lang === 'en' ? 'si' : 'en'; save(); main(); }, 'full')));
+  show('main', false, el('h1', { textContent: t.title }), el('p', { textContent: t.tag }), el('div', { className: 'menu' }, btn(t.start, setup, 'go full'), btn(t.quest, stages, 'au'), btn(t.multi, online), btn(t.practice, () => H.practice()), btn(t.rules, showRules), btn(t.scores, scores), btn(t.settings, settings), btn(t.about, about), btn(t.langBtn, () => { S.lang = S.lang === 'en' ? 'si' : 'en'; save(); main(); })));
 }
 function setup() {
   const t = T(), go = () => { const a = clean(S.n1, S.duo ? t.p1 : t.you); H.start({ mode: S.duo ? 'duo' : 'solo', level: S.level, names: [a, S.duo ? clean(S.n2, t.p2) : t.cpu], rules: rules() }); };
@@ -44,5 +54,5 @@ function paused(online) { const t = T(); show('pause', false, el('h2', { textCon
 function end(m, title) { const t = T(), a = btn(t.again, () => { H.again(); if (current === 'end') { a.disabled = true; a.textContent = t.waitAgain; } }, 'go'); show('end', false, el('h1', { textContent: title }), el('div', { className: 'final' }, ...[0, 1].map(i => el('div', { className: m.winner === i ? 'w' : '' }, el('span', { textContent: m.names[i] }), el('span', { textContent: m.scores[i] })))), el('div', { className: 'row' }, a, btn(t.menu, main))); }
 const record = m => { const h = store.get('history', []); store.set('history', [{ n: m.names, s: m.scores, w: m.winner, d: Date.now() }, ...(Array.isArray(h) ? h : [])].slice(0, 30)); };
 const fatal = m => show('fatal', false, el('h2', { textContent: T().title }), el('p', { textContent: m }));
-TB.ui = { $, S, T, isTouch, main, online, room, paused, end, hide, record, fatal, clean, handlers(h) { H = h; save(); }, get current() { return current; } };
+TB.ui = { $, S, T, isTouch, main, online, room, paused, end, hide, record, saveStars, stageEnd, fatal, clean, handlers(h) { H = h; save(); }, get current() { return current; } };
 })();
