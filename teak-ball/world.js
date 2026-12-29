@@ -147,7 +147,9 @@ class Child {
     const smile = mesh(new THREE.TorusGeometry(0.036, 0.0065, 6, 16, Math.PI * 0.86), flat(0x6d2a22), 0, -0.04, -0.133, false); smile.rotation.set(0.12, 0, Math.PI * 1.07); h.add(smile);
     compact(g); g.scale.setScalar(o.size || 1);
   }
+  hold(ball) { if (this.human) this.human.hold(ball); else { ball.position.set(0, -0.6, 0); this.ra.add(ball); } }
   update(dt) {
+    if (this.human) { this.human.update(dt); return; }
     this.t += dt; const t = this.t, m = this.mood, s = Math.sin; let y = 0, la = s(t * 1.7) * 0.05, ra = -s(t * 1.7) * 0.05, laz = -0.08, raz = 0.08, lean = 0, leg = 0;
     if (m === 'cheer') { y = Math.abs(s(t * 8)) * 0.17; la = 2.9 + s(t * 14) * 0.2; ra = 2.9 - s(t * 14) * 0.2; laz = -0.3; raz = 0.3; }
     else if (m === 'win') { y = Math.abs(s(t * 7)) * 0.24; la = 2.7; ra = 2.7; laz = -0.45 + s(t * 7) * 0.2; raz = 0.45 + s(t * 7) * 0.2; this.body.rotation.y += dt * 3.4; }
@@ -170,7 +172,7 @@ class World {
     this.players = [new Child({ kind: 'sarong', top: 0xf6efe0, low: 0xb5342a, cloth: stripes('#b5342a', '#f2c84b', '#2a1a14', true), skin: 0, size: 1.06 }), new Child({ kind: 'lama', top: 0xfdf8ee, low: 0x1f6f8f, cloth: stripes('#1f6f8f', '#f6efe0', '#123c4d'), skin: 2, ribbon: 0xf2b824, size: 1.02 })];
     this.crowd = [['shorts', 0xf0b429, 0x37506e, -3.5, -4.3, 0.92], ['dress', 0xd85a8a, 0xd85a8a, -3.9, -5.4, 0.86], ['sarong', SKIN[1], 0x2f7d5b, -4.1, -6.9, 1.05, 1], ['lama', 0xfdf8ee, 0xa3392c, 3.7, -5.1, 0.95], ['shorts', 0x3c8f5a, 0x5b4632, 4.1, -6.4, 0.88, 3], ['sarong', 0xe9e3d3, 0x6a4a8c, 3.5, -3.7, 1.02, 1]].map(([kind, top, low, x, z, size, skin]) => { const hex = '#' + low.toString(16).padStart(6, '0'), c = new Child({ kind, top, low, size, skin, cloth: kind === 'sarong' ? stripes(hex, '#efe3c2', '#1c1512', true) : kind === 'lama' ? stripes(hex, '#f4bf26', '#3a1510') : null, map: kind === 'shorts' ? stripes('#' + top.toString(16).padStart(6, '0'), '#fff6e0', '#fff6e0') : null }); c.g.position.set(x, 0, z); c.g.rotation.y = Math.atan2(x, z + 7.5) + (x < 0 ? -0.35 : 0.35); s.add(c.g); return c; }); for (const c of this.players) s.add(c.g);
     const teak = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.38, envMap: this.env, envMapIntensity: 0.75 }); this.ball = mesh(new THREE.SphereGeometry(1, 36, 26), teak); s.add(this.ball);
-    this.hand = mesh(new THREE.SphereGeometry(1, 28, 20), teak); this.hand.position.y = -0.6;
+    this.hand = mesh(new THREE.SphereGeometry(1, 28, 20), teak);
     this.dots = instanced(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, toneMapped: false }), Array.from({ length: 40 }, () => ({ x: 0, z: 0 })), false); this.dots.receiveShadow = false; s.add(this.dots); this.items = []; this.propMeshes = []; this.geo(); this.view = 'menu';
   }
   geo() {
@@ -195,7 +197,7 @@ class World {
       this.scene.add(g); return g;
     });
   }
-  setTurn(i) { this.active = i; const h = this.players[i].ra; h.add(this.hand); this.hand.visible = true; }
+  setTurn(i) { this.active = i; this.players[i].hold(this.hand); this.hand.visible = true; }
   smash(t) { for (let i = 0; i < 11; i++) { const m = mesh(this.shard, this.M.pot); m.position.copy(t.body.position); m.scale.set(R(0.6, 1.5), R(0.3, 0.7), R(0.6, 1.4)); this.scene.add(m); const v = t.body.velocity; this.parts.push({ m, v: new V3(v.x * 0.4 + R(-1.6, 1.6), R(0.6, 2.8), v.z * 0.4 + R(-1.6, 1.6)), s: new V3(R(-9, 9), R(-9, 9), R(-9, 9)), t: 2.4 }); } }
   life(s) { // birds, hens, kitchen smoke, trail, dust and the wind flag
     const wing = tris([0, 0, -0.12, 0, 0, 0.12, 0.7, 0.05, 0.1]), dark = mat(0x39424a, { side: THREE.DoubleSide }); this.birds = Array.from({ length: 7 }, (_, i) => { const b = new THREE.Group(), l = new THREE.Mesh(wing, dark), r = new THREE.Mesh(wing, dark); r.scale.x = -1; b.add(l, r); b.userData = { l, r, a: i * 0.16, r0: 26 + (i % 3) * 2.5, y: 15 + (i % 4) * 0.8 }; s.add(b); return b; });

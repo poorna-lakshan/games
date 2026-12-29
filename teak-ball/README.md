@@ -80,4 +80,8 @@ Scores are saved only in the browser on each device.
 
 ## Credits
 
-[Three.js](https://threejs.org), [cannon-es](https://github.com/pmndrs/cannon-es) and [MQTT.js](https://github.com/mqttjs/MQTT.js), all MIT License. The licences are in `lib`.
+[Three.js](https://threejs.org), [cannon-es](https://github.com/pmndrs/cannon-es) and [MQTT.js](https://github.com/mqttjs/MQTT.js), all MIT License.
+
+The people are 3D models and recorded movements from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT License, © 2020 Microsoft), with changed colours. They are packed in `people-data.js` (about 4 MB), and `people.js` places and moves them. If that file can't load, the game uses simple figures.
+
+The licences are in `lib`.

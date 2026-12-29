@@ -150,5 +150,6 @@ function frame(now) {
 }
 TB.ui.handlers({ start: begin, practice: () => begin({ mode: 'practice', rules: { ...TB.DEFAULT_RULES, turnSeconds: 0 }, names: [] }), toMenu, resume, host: (n, r) => connect(true, n, r), join: (c, n) => connect(false, n, null, c), again: () => { if (mode === 'online') { agree[0] = true; net.send({ t: 'again' }); rematch(); } else begin(quest ? cfg : reshuffle()); }, stage: ix => begin({ mode: 'quest', stage: ix, rules: { ...TB.DEFAULT_RULES, turnSeconds: 0 }, names: [] }), settings: () => world.quality(S.low) });
 addEventListener('resize', () => world.resize()); world.quality(S.low); world.snap = true; TB.ui.main(); requestAnimationFrame(frame);
-TB.debug = { aim, release, update, get state() { return state; }, get match() { return match; }, get ph() { return ph; }, get net() { return net; }, world };
+const people = TB.loadPeople(world, 'people-data.js?v=4');
+TB.debug = { people, aim, release, update, get state() { return state; }, get match() { return match; }, get ph() { return ph; }, get net() { return net; }, world };
 })();

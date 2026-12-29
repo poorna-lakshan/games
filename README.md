@@ -16,4 +16,4 @@ Each game keeps its text in `strings.js`. Settings are at the top of `game.js`, 
 
 ## Credits
 
-Night Climb and Teak Ball use [Three.js](https://threejs.org). Teak Ball also uses [cannon-es](https://github.com/pmndrs/cannon-es) and [MQTT.js](https://github.com/mqttjs/MQTT.js). All are under the MIT License, with copies in each `lib` folder.
+Night Climb and Teak Ball use [Three.js](https://threejs.org). Teak Ball also uses [cannon-es](https://github.com/pmndrs/cannon-es) and [MQTT.js](https://github.com/mqttjs/MQTT.js). The people in Teak Ball come from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox). All are under the MIT License, with copies in each `lib` folder.
